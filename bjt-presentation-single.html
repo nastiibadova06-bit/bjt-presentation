@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bipolar Transistor – Zarife Ibadova</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>/* BJT presentation – design system: navy base, purple/cyan/pink accents, glass cards */
+:root{--n:#0b0a2a;--p:#7c3aed;--c:#22d3ee;--k:#f472b6;--fg:#fff;--card:rgba(255,255,255,.1);--bd:rgba(255,255,255,.22)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--n);color:var(--fg);font:17px/1.45 'Source Sans 3',system-ui,sans-serif}
+h1,h2{font-family:'Outfit',system-ui,sans-serif;line-height:1.1}
+.s{position:absolute;inset:0 0 54px;padding:3.5vh 5vw;display:grid;grid-template-columns:1fr;gap:3vw;align-items:center;opacity:0;pointer-events:none;transform:translateX(50px);transition:opacity .5s,transform .5s;overflow:auto}
+.s.on{opacity:1;pointer-events:auto;transform:none}
+.s.two{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+.k0{background:linear-gradient(135deg,#0b0a2a,#2a0f5c 60%,#0e7490)}
+.k1{background:linear-gradient(135deg,#1e1b4b,#7c3aed 55%,#22d3ee)}
+.k2{--fg:#1b1340;--card:rgba(255,255,255,.72);--bd:rgba(124,58,237,.25);background:linear-gradient(135deg,#f5f0ff,#dff6ff);color:var(--fg)}
+.k3{background:linear-gradient(135deg,#0f172a,#831843 75%,#f472b6)}
+.k4{background:linear-gradient(135deg,#042f3a,#0891b2 60%,#7c3aed)}
+.copy,.wr>div{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:2.2vh 1.8vw;backdrop-filter:blur(14px)}
+.wr{display:flex;flex-direction:column;gap:1.6vh;min-width:0}
+.wr>div{overflow:hidden}
+h2{font-size:clamp(1.5rem,2.6vw,2.4rem);margin-bottom:1.4vh;color:var(--fg)}
+.copy ul{list-style:none;display:grid;gap:1vh;font-size:clamp(.88rem,1.15vw,1.05rem)}
+.copy li{padding-left:16px;position:relative}
+.copy li:before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:linear-gradient(var(--c),var(--k))}
+.eq{margin-top:1.6vh;padding:1vh 1vw;border-radius:12px;background:rgba(34,211,238,.16);border:1px dashed var(--c);font:600 clamp(.85rem,1.1vw,1rem) 'Outfit',sans-serif;text-align:center}
+.cover{text-align:left}.cover h1{font-size:clamp(2rem,4.4vw,4rem);background:linear-gradient(90deg,#fff,#22d3ee 60%,#f472b6);-webkit-background-clip:text;color:transparent}
+.cover p{margin-top:2vh;font-size:clamp(1rem,1.6vw,1.4rem)}.cover .who{font:600 1.5rem 'Outfit'}
+.v3{height:clamp(240px,44vh,420px);padding:0!important;cursor:grab}.big{height:62vh}
+.cap{font-size:.9rem;opacity:.9;margin-top:6px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+button{font:600 .95rem 'Outfit',sans-serif;border:0;border-radius:999px;padding:8px 16px;background:linear-gradient(90deg,var(--p),var(--c));color:#fff;cursor:pointer}
+button.on{outline:3px solid var(--k)}button:focus-visible{outline:3px solid #fff}
+table.tb{width:100%;border-collapse:collapse;font-size:clamp(.72rem,.95vw,.92rem)}
+.tb th{background:rgba(124,58,237,.55);color:#fff;text-align:left}.tb th,.tb td{padding:5px 8px;border-bottom:1px solid var(--bd)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid div{padding:12px;border-radius:16px;background:rgba(124,58,237,.25);font-size:.92rem}.grid b{display:block;font:600 1.05rem 'Outfit'}
+.orb{width:46px;height:46px;border-radius:50%;transition:.4s}.row{display:flex;gap:12px;align-items:center;margin-top:8px}
+svg text{fill:currentColor;font:13px sans-serif}svg .fl{stroke-dasharray:7 6;animation:fl 1s linear infinite}@keyframes fl{to{stroke-dashoffset:-26}}
+#bg{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.55}
+nav{position:fixed;left:0;right:0;bottom:0;height:54px;z-index:5;display:flex;align-items:center;justify-content:center;gap:14px;background:rgba(11,10,42,.88);color:#fff}
+#bar{position:absolute;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--k),var(--c));width:0;transition:width .4s}
+@media(max-width:900px){.s.two,.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<canvas id="bg"></canvas><main id="deck"></main>
+<nav><div id="bar"></div><button id="pv" aria-label="Previous slide">◀ Prev</button><span id="ct">1 / 20</span><button id="nx" aria-label="Next slide">Next ▶</button><button id="fs" aria-label="Fullscreen">⛶ Fullscreen</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>/* Widgets: canvas graphs, SVG diagrams and Three.js 3D scenes. Each W.name(el) returns {draw(t)} */
+const W={};
+const $=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const light=el=>el.closest('.s').classList.contains('k2'),ink=el=>light(el)?'#1b1340':'#fff';
+function mk(el,h){const c=$('canvas');el.appendChild(c);const w=el.clientWidth||400;c.width=w*2;c.height=h*2;c.style.width='100%';c.style.height=h+'px';const x=c.getContext('2d');x.scale(2,2);return[x,w,h]}
+
+/* ---- Amplifier: small input, larger inverted output ---- */
+W.amp=el=>{const[x,w,h]=mk(el,230),d=ink(el);el.append($('p','cap','A small input signal controls a larger output: the common-emitter stage amplifies and inverts (180° shift).'));
+const tr=(y0,a,col,ph,lab,t)=>{x.strokeStyle=col;x.lineWidth=3;x.beginPath();for(let i=0;i<=w;i+=3){const v=y0-a*Math.sin(i/36-t*3+ph);i?x.lineTo(i,v):x.moveTo(i,v)}x.stroke();x.fillStyle=d;x.font='13px sans-serif';x.fillText(lab,8,y0-a-8)};
+return{draw(t){x.clearRect(0,0,w,h);tr(60,14,'#22d3ee',0,'Input v_i (small)',t);tr(165,48,'#f472b6',Math.PI,'Output v_o (large, inverted)',t)}}};
+
+/* ---- Carrier flow in an NPN transistor (b=true adds a V_BE slider) ---- */
+function carriers(el,b){const[x,w,h]=mk(el,250),d=ink(el);let vbe=.65,P=[],Hh=[];const out=$('div','cap');
+if(b){const c=$('div','cap','V<sub>BE</sub> <input type="range" min="55" max="72" value="65" style="vertical-align:middle"> <span></span>');el.append(c);c.querySelector('input').oninput=e=>vbe=e.target.value/100}
+el.append(out);const X1=.38*w,X2=.52*w;
+return{draw(){x.clearRect(0,0,w,h);[['Emitter (N⁺)','#0e7490',0,X1],['Base (P, thin)','#be185d',X1,X2],['Collector (N)','#6d28d9',X2,w]].forEach(r=>{x.fillStyle=r[1];x.fillRect(r[2],30,r[3]-r[2],170);x.fillStyle='#fff';x.font='bold 12px sans-serif';x.fillText(r[0],r[2]+6,46)});
+x.fillStyle=d;x.font='12px sans-serif';x.fillText('BE: forward',X1-40,222);x.fillText('BC: reverse',X2-10,222);
+const ic=1e-11*Math.exp(vbe/.02585);if(Math.random()<Math.min(.7,.05+ic*.08))P.push({x:4,y:60+Math.random()*120,v:1.4+Math.random()});if(Math.random()<.02+ic*.004)Hh.push({x:X1+4+Math.random()*(X2-X1-8),y:200});
+P=P.filter(p=>{p.x+=p.v;if(p.x>X1&&p.x<X2&&Math.random()<.012)return false;x.fillStyle='#67e8f9';x.beginPath();x.arc(p.x,p.y,4.5,0,7);x.fill();return p.x<w});
+Hh=Hh.filter(q=>{q.y-=1.1;x.strokeStyle='#fbcfe8';x.lineWidth=2;x.beginPath();x.arc(q.x,q.y,4,0,7);x.stroke();return q.y>40});
+out.innerHTML='Electrons (cyan) are injected by the emitter; a few recombine with holes (pink) in the base → I<sub>B</sub>; most reach the collector → I<sub>C</sub>.<br><b>I<sub>C</sub> = '+ic.toFixed(2)+' mA</b> ≈ I<sub>S</sub>·e^(V<sub>BE</sub>/V<sub>T</sub>), I<sub>B</sub> = I<sub>C</sub>/β ≈ <b>'+(ic/100*1000).toFixed(1)+' µA</b> (β=100)';
+if(b)el.querySelector('span').textContent=vbe.toFixed(2)+' V'}}}
+W.carriers=el=>carriers(el,0);W.carriersB=el=>carriers(el,1);
+
+/* ---- Three.js helpers ---- */
+function spr(txt,col){const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.font='bold 46px Outfit,sans-serif';x.fillStyle=col;x.textAlign='center';x.fillText(txt,128,62);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(2.6,.97,1);return s}
+function scene3d(el,kind){
+ if(!window.THREE){el.innerHTML='<p class="cap">3D library could not load. Check your internet connection (Three.js is loaded from a CDN).</p>';return{}}
+ const Wd=el.clientWidth||500,Ht=el.clientHeight||360,r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(Wd,Ht);el.appendChild(r.domElement);
+ const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,Wd/Ht,.1,100);cam.position.set(0,.3,kind=='pair'?11.5:9);
+ s.add(new THREE.AmbientLight(0xffffff,.7));[[5,6,6,0xffffff,1],[-6,-2,4,0x22d3ee,1],[4,-4,-3,0xf472b6,.8]].forEach(a=>{const l=new THREE.PointLight(a[3],a[4]);l.position.set(a[0],a[1],a[2]);s.add(l)});
+ const g=new THREE.Group();s.add(g);const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,metalness:.35,roughness:.35},o)),legs=[];let by=0;
+ if(kind=='pair'){[['NPN',[0x22d3ee,0xf472b6,0x22d3ee],-3.2],['PNP',[0xf472b6,0x22d3ee,0xf472b6],3.2]].forEach(([n,cols,ox])=>{const gp=new THREE.Group();gp.position.x=ox;let px=-1.6;
+  [[1.2,'Emitter'],[.5,'Base'],[1.5,'Collector']].forEach(([wd,l],i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(wd,1.5,1.6),M(cols[i],{transparent:true,opacity:.92}));m.position.x=px+wd/2;gp.add(m);
+  const lg=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.1,12),M(0xe5e7eb,{metalness:.9}));lg.position.set(m.position.x,1.3,0);gp.add(lg);const sp=spr(l[0]+' ('+(cols[i]==0x22d3ee?'N':'P')+')','#fff');sp.position.set(m.position.x,2.3,0);gp.add(sp);px+=wd});
+  const t=spr(n,'#fde68a');t.position.set(0,-1.5,0);gp.add(t);g.add(gp)})}
+ else{by=1.6;const b=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,1.8,48,1,false,0,Math.PI),M(0x1e1042,{roughness:.25,metalness:.5}));g.add(b);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.8),M(0x2b1763,{side:THREE.DoubleSide}));f.rotation.y=Math.PI/2;g.add(f);
+  [['Emitter',0x22d3ee],['Base',0xf472b6],['Collector',0xa855f7]].forEach(([n,c],i)=>{const lg=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.4,16),M(c,{emissive:0x000000}));lg.position.set(0,-2.1,(i-1)*.6);g.add(lg);legs.push(lg);
+  const sp=spr(n,'#'+c.toString(16).padStart(6,'0'));sp.position.set(0,-3.9,(i-1)*1.1);g.add(sp)});g.rotation.y=Math.PI/2}
+ const orb=new THREE.Group();s.add(orb);for(let i=0;i<14;i++){const e=new THREE.Mesh(new THREE.SphereGeometry(.09,12,12),new THREE.MeshBasicMaterial({color:i%2?0x22d3ee:0xf472b6}));const a=i/14*6.283;e.position.set(Math.cos(a)*3.4,Math.sin(a*3)*.8,Math.sin(a)*3.4);orb.add(e)}
+ let d=false,px=0,py=0;const cv=r.domElement;cv.style.touchAction='none';cv.onpointerdown=e=>{d=true;px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId)};
+ cv.onpointermove=e=>{if(d){g.rotation.y+=(e.clientX-px)*.01;g.rotation.x=Math.max(-1,Math.min(1,g.rotation.x+(e.clientY-py)*.01));px=e.clientX;py=e.clientY}};cv.onpointerup=()=>d=false;
+ return{sel(i){legs.forEach((m,j)=>m.material.emissive.setHex(j==i?m.material.color.getHex():0))},draw(t){if(!d)g.rotation.y+=.004;g.position.y=by+Math.sin(t*1.5)*.15;orb.rotation.y=t*.5;r.render(s,cam)}}}
+W.cover=el=>scene3d(el,'tr');W.pair=el=>{const v=$('div','v3');el.append(v,$('p','cap','Drag to rotate. NPN = N-P-N layers, PNP = P-N-P layers; the thin base sits in the middle.'));return scene3d(v,'pair')};
+W.tr3d=el=>{const v=$('div','v3');el.append(v);const o=scene3d(v,'tr'),info=$('div','cap','Drag to rotate the model, then select a terminal.'),bar=$('div','btns');
+const D=[['Emitter','heavily doped; injects majority carriers into the base. I<sub>E</sub> = I<sub>C</sub> + I<sub>B</sub>.'],['Base','very thin, lightly doped control region. A small I<sub>B</sub> sets the much larger I<sub>C</sub>.'],['Collector','collects the carriers that cross the base; physically largest region, dissipates most heat.']];
+D.forEach((q,i)=>{const b=$('button','',q[0]);b.onclick=()=>{o.sel&&o.sel(i);info.innerHTML='<b>'+q[0]+':</b> '+q[1]};bar.append(b)});el.append(bar,info);return o};
+
+/* ---- Tables ---- */
+const T=(h,rows)=>'<table class="tb"><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</table>';
+W.tbl_np=el=>el.innerHTML=T(['','NPN','PNP'],[['Layers','N–P–N','P–N–P'],['Main carriers','Electrons','Holes'],['Conducts when','V<sub>BE</sub> ≈ +0.7 V (Si)','V<sub>BE</sub> ≈ −0.7 V (Si)'],['Voltages','V<sub>C</sub> &gt; V<sub>B</sub> &gt; V<sub>E</sub>','V<sub>E</sub> &gt; V<sub>B</sub> &gt; V<sub>C</sub>'],['I<sub>C</sub> direction','Into collector','Out of collector'],['Symbol arrow','Emitter, pointing out','Emitter, pointing in']]);
+W.tbl_cfg=el=>el.innerHTML=T(['Configuration','Current gain','Voltage gain','Input R','Output R','Typical use'],[['Common base (CB)','≈ α (&lt; 1, ~0.99)','High','Low (tens of Ω)','Very high','RF stages, current buffer'],['Common emitter (CE)','β (50–300)','High, inverted','Medium (~1–5 kΩ)','Medium–high','General amplifiers, switches'],['Common collector (CC)','β + 1','≈ 1 (slightly &lt; 1)','High','Low (tens of Ω)','Buffer, impedance matching']]);
+W.tbl_h=el=>el.innerHTML=T(['Parameter','Definition','Unit','Measured with','Physical meaning / typical CE value'],[['h<sub>11</sub> (h<sub>ie</sub>)','V<sub>1</sub>/I<sub>1</sub>','Ω','Output AC short-circuited (V<sub>2</sub> = 0)','Input impedance; ~1–3 kΩ'],['h<sub>12</sub> (h<sub>re</sub>)','V<sub>1</sub>/V<sub>2</sub>','none','Input AC open (I<sub>1</sub> = 0)','Reverse voltage feedback; ~10<sup>-4</sup>'],['h<sub>21</sub> (h<sub>fe</sub>)','I<sub>2</sub>/I<sub>1</sub>','none','Output AC short-circuited (V<sub>2</sub> = 0)','Forward current gain (small-signal β); 50–300'],['h<sub>22</sub> (h<sub>oe</sub>)','I<sub>2</sub>/V<sub>2</sub>','S (siemens)','Input AC open (I<sub>1</sub> = 0)','Output admittance; ~10–50 µS, 1/h<sub>22</sub> = 20–100 kΩ']])+'<p class="cap">Second subscript shows the configuration: e = common emitter, b = common base (h<sub>fb</sub> ≈ −α), c = common collector (h<sub>fc</sub> ≈ −(1+h<sub>fe</sub>)). Values change with configuration and with the Q-point.</p>';
+W.tbl_mos=el=>el.innerHTML=T(['Feature','BJT','MOSFET'],[['Control','Base current I<sub>B</sub>','Gate voltage V<sub>GS</sub>'],['Input resistance','Moderate (kΩ)','Very high (gate insulated)'],['Transconductance','High for a given current','Lower for the same current'],['Saturated switch','V<sub>CE(sat)</sub> ≈ 0.2 V','R<sub>DS(on)</sub>·I (can be milliohms)'],['Temperature','V<sub>BE</sub> falls with heat → thermal runaway risk','Easier to parallel'],['Best at','Analog, low-noise, simple discrete circuits','Digital ICs, power switching']]);
+W.apps=el=>el.innerHTML='<div class="grid">'+[['🔊 Audio amplifiers','CE stages and push-pull outputs drive speakers.'],['📡 Signal amplification','Boost weak sensor or antenna signals.'],['💡 Electronic switching','Saturated BJT drives LEDs, relays, motors.'],['〰️ Oscillators','Colpitts, Hartley and RC phase-shift circuits use feedback around a BJT.'],['📶 Communication','RF amplifiers, mixers and modulators.'],['🖥️ Digital and control','TTL gates, drivers, current mirrors.']].map(a=>'<div><b>'+a[0]+'</b>'+a[1]+'</div>').join('')+'</div>';
+W.sum=el=>el.innerHTML='<div class="grid">'+[['Structure','N-P-N / P-N-P; thin base; E, B, C.'],['Operation','BE forward, BC reverse; I<sub>C</sub> = βI<sub>B</sub>.'],['h-parameters','h<sub>11</sub>, h<sub>12</sub>, h<sub>21</sub>, h<sub>22</sub> for small signals.'],['Frequency','f<sub>L</sub>, f<sub>H</sub>, f<sub>β</sub>, f<sub>T</sub>; capacitances limit gain.'],['Pulse','t<sub>d</sub>, t<sub>r</sub>, t<sub>s</sub>, t<sub>f</sub>; stored charge slows turn-off.'],['Modes','Cut-off, active, saturation; Q-point on the load line.']].map(a=>'<div><b>'+a[0]+'</b>'+a[1]+'</div>').join('')+'</div>';
+
+/* ---- SVG diagrams ---- */
+W.twoport=el=>el.innerHTML='<svg viewBox="0 0 420 200" width="100%" style="color:inherit"><rect x="140" y="40" width="140" height="110" rx="14" fill="rgba(124,58,237,.35)" stroke="#22d3ee" stroke-width="3"/><text x="210" y="92" text-anchor="middle" font-weight="bold">BJT (CE)</text><text x="210" y="112" text-anchor="middle">small-signal</text><text x="210" y="128" text-anchor="middle">two-port</text><path class="fl" d="M20 60H140M280 60H400M20 140H140M280 140H400" stroke="#f472b6" stroke-width="3" fill="none"/><text x="24" y="50">I₁ →</text><text x="340" y="50">← I₂</text><text x="22" y="102">V₁ (V_be)</text><text x="330" y="102">V₂ (V_ce)</text></svg><p class="cap">Input port: base–emitter (V₁, I₁). Output port: collector–emitter (V₂, I₂).</p>';
+W.hcirc=el=>el.innerHTML='<svg viewBox="0 0 420 220" width="100%"><g stroke="currentColor" stroke-width="2.5" fill="none"><path class="fl" d="M20 40H60M120 40H150V62M150 98V180H400M20 180H150M240 40H400M260 40V88M260 132V180M340 40V80M340 140V180" /><rect x="60" y="28" width="60" height="24" stroke="#22d3ee"/><circle cx="150" cy="80" r="18" stroke="#f472b6"/><circle cx="260" cy="110" r="22" stroke="#f472b6"/><rect x="330" y="80" width="20" height="60" stroke="#22d3ee"/><path d="M260 122V98M254 104L260 96L266 104"/></g><text x="80" y="22">h₁₁</text><text x="122" y="84">h₁₂V₂</text><text x="212" y="86">h₂₁I₁</text><text x="354" y="114">1/h₂₂</text><text x="4" y="34">B</text><text x="4" y="196">E</text><text x="404" y="34">C</text><text x="20" y="112">V₁</text><text x="384" y="112">V₂</text><text x="30" y="58">I₁→</text><text x="368" y="58">←I₂</text></svg>';
+
+/* ---- Log-frequency plot (used for amplifier response and h_fe) ---- */
+function lp(el,h,fn,f0,f1,d0,d1,marks,lab){const[x,w]=mk(el,h),d=ink(el),L=46,B=h-26,Tp=12,R=w-12,lf=f=>(Math.log10(f)-Math.log10(f0))/(Math.log10(f1)-Math.log10(f0));const X=f=>L+lf(f)*(R-L),Y=v=>Tp+(d1-v)/(d1-d0)*(B-Tp);el.append($('p','cap',lab));
+return{draw(t){x.clearRect(0,0,w,h);x.font='11px sans-serif';x.fillStyle=d;x.strokeStyle=d;x.globalAlpha=.25;for(let f=f0;f<=f1*1.01;f*=10){x.beginPath();x.moveTo(X(f),Tp);x.lineTo(X(f),B);x.stroke();x.globalAlpha=1;x.fillText(f>=1e6?f/1e6+'M':f>=1e3?f/1e3+'k':f,X(f)-8,B+14);x.globalAlpha=.25}x.globalAlpha=1;x.fillText('dB',6,Tp+8);x.fillText('f (Hz, log)',R-60,B+14);
+x.strokeStyle='#22d3ee';x.lineWidth=3;x.beginPath();for(let i=0;i<=200;i++){const f=f0*Math.pow(f1/f0,i/200),v=fn(f);i?x.lineTo(X(f),Y(v)):x.moveTo(X(f),Y(v))}x.stroke();
+marks.forEach(m=>{x.setLineDash([5,4]);x.strokeStyle='#f472b6';x.lineWidth=2;x.beginPath();x.moveTo(X(m[0]),Tp);x.lineTo(X(m[0]),B);x.stroke();x.setLineDash([]);x.fillStyle='#f472b6';x.fillText(m[1],X(m[0])+4,Tp+22)});
+const f=f0*Math.pow(f1/f0,(t*.08)%1),v=fn(f);x.fillStyle='#fde047';x.beginPath();x.arc(X(f),Y(v),7,0,7);x.fill();x.fillStyle=d;x.fillText((f>=1e6?(f/1e6).toFixed(2)+' MHz':f>=1e3?(f/1e3).toFixed(1)+' kHz':f.toFixed(0)+' Hz')+'  →  '+v.toFixed(1)+' dB',X(f)+10,Y(v)-10)}}}
+W.freq=el=>lp(el,300,f=>40-10*Math.log10(1+(100/f)**2)-10*Math.log10(1+(f/1e6)**2),10,1e8,0,46,[[100,'f_L (−3 dB)'],[1e6,'f_H (−3 dB)'],[2500,'mid band: flat']],'Amplifier gain vs frequency: rises through the low band, flat in mid band, falls above f_H (−20 dB/decade).');
+W.hfe=el=>lp(el,300,f=>20*Math.log10(100/Math.sqrt(1+(f/2e6)**2)),1e4,1e9,-20,46,[[2e6,'f_β'],[2e8,'f_T (|h_fe| = 1)']],'|h_fe| vs frequency for h_fe0 = 100 and f_β = 2 MHz, giving f_T ≈ 200 MHz.');
+
+/* ---- Output characteristics with load line and Q-point ---- */
+function chars(el,h,getQ){const[x,w]=mk(el,h),d=ink(el),L=46,B=h-26,Tp=10,R=w-12,out=$('div','cap');el.append(out);const X=v=>L+v/10*(R-L),Y=i=>B-i/12*(B-Tp);
+return{draw(t){x.clearRect(0,0,w,h);x.strokeStyle=d;x.fillStyle=d;x.lineWidth=1.5;x.globalAlpha=.6;x.beginPath();x.moveTo(L,Tp);x.lineTo(L,B);x.lineTo(R,B);x.stroke();x.globalAlpha=1;x.font='12px sans-serif';x.fillText('V_CE (V)',R-52,B+18);x.fillText('I_C (mA)',4,Tp+8);
+[0,25,50,75,100].forEach(ib=>{x.strokeStyle='#a78bfa';x.lineWidth=1.5;x.beginPath();for(let v=0;v<=10;v+=.1){const i=ib*.1*(1-Math.exp(-v/.25))*(1+v/100);v?x.lineTo(X(v),Y(i)):x.moveTo(X(v),Y(i))}x.stroke();x.fillText(ib+' µA',R-44,Y(ib*.11)-3)});
+x.setLineDash([6,4]);x.strokeStyle='#f472b6';x.lineWidth=2.5;x.beginPath();x.moveTo(X(10),Y(0));x.lineTo(X(0),Y(10));x.stroke();x.setLineDash([]);x.fillText('DC load line',X(5.6),Y(3.6)-14);
+const q=getQ(t);x.fillStyle='#22d3ee';x.beginPath();x.arc(X(q[1]),Y(q[0]),8,0,7);x.fill();x.fillStyle=d;x.fillText('Q',X(q[1])+11,Y(q[0])-9);out.innerHTML='Q-point: I<sub>C</sub> = '+q[0].toFixed(2)+' mA, V<sub>CE</sub> = '+q[1].toFixed(2)+' V  (V<sub>CC</sub> = 10 V, R<sub>C</sub> = 1 kΩ, β = 100)'}}}
+W.chars=el=>chars(el,300,t=>{const ic=(50+25*Math.sin(t*2))*.1;return[ic,10-ic]});
+
+/* ---- Operating modes: click a mode, the visual state and Q-point change ---- */
+W.modes=el=>{const M=[['Cut-off','BE not forward-biased, BC reverse','≈ 0','≈ 0 (leakage I<sub>CEO</sub> only)','≈ V<sub>CC</sub> (10 V)','OPEN switch: logic 0, OFF',[.02,9.98],'#64748b'],
+['Forward-active','BE forward, BC reverse','Set by input (50 µA here)','I<sub>C</sub> = βI<sub>B</sub> (5 mA)','Between V<sub>CE(sat)</sub> and V<sub>CC</sub> (5 V)','Linear amplifier',[5,5],'#22d3ee'],
+['Saturation','BE forward, BC forward','Large: I<sub>B</sub> &gt; I<sub>C</sub>/β (150 µA)','≈ V<sub>CC</sub>/R<sub>C</sub> (9.8 mA), not βI<sub>B</sub>','V<sub>CE(sat)</sub> ≈ 0.2 V','CLOSED switch: logic 1, ON',[9.8,.2],'#f472b6']];let i=1;
+const bar=$('div','btns'),row=$('div','row'),orb=$('div','orb'),lb=$('div'),tb=$('div');row.append(orb,lb);const cv=$('div');el.append(bar,row,tb,cv);
+const ch=chars(cv,230,()=>M[i][6]);
+const set=k=>{i=k;[...bar.children].forEach((b,j)=>b.classList.toggle('on',j==k));const m=M[k];orb.style.background=m[7];orb.style.boxShadow='0 0 '+(k?28:4)+'px '+m[7];lb.innerHTML='<b>'+m[0]+':</b> '+m[5];
+tb.innerHTML=T(['Junctions','I<sub>B</sub>','I<sub>C</sub>','V<sub>CE</sub>'],[[m[1],m[2],m[3],m[4]]])};
+M.forEach((m,k)=>{const b=$('button','',m[0]);b.onclick=()=>set(k);bar.append(b)});set(1);return ch};
+
+/* ---- Pulse / switching waveform with live phase indicator ---- */
+W.pulse=el=>{const[x,w,h]=mk(el,270),d=ink(el),out=$('div','cap');el.append(out);
+const vin=u=>u>=.1&&u<.5?1:0,ic=u=>u<.13?0:u<.2?(u-.13)/.07:u<.58?1:u<.65?1-(u-.58)/.07:0,
+ph=u=>u<.1?'OFF (cut-off)':u<.13?'delay t_d: BE capacitance charging':u<.2?'rise t_r: I_C climbs 10 % → 90 %':u<.5?'ON (saturation): excess charge stored in base':u<.58?'storage t_s: stored charge being removed, I_C stays high':u<.65?'fall t_f: I_C drops 90 % → 10 %':'OFF (cut-off)',X=u=>20+u*(w-40);
+return{draw(t){x.clearRect(0,0,w,h);x.font='12px sans-serif';const tr=(f,y0,a,col,lab)=>{x.strokeStyle=col;x.lineWidth=3;x.beginPath();for(let i=0;i<=400;i++){const u=i/400,v=y0-a*f(u);i?x.lineTo(X(u),v):x.moveTo(X(u),v)}x.stroke();x.fillStyle=d;x.fillText(lab,24,y0-a-6)};
+tr(vin,95,60,'#22d3ee','Input pulse (base drive), width t_p');tr(ic,205,60,'#f472b6','Collector current I_C');
+x.fillStyle=d;[[.115,'t_d'],[.165,'t_r'],[.54,'t_s'],[.615,'t_f']].forEach(a=>x.fillText(a[1],X(a[0])-6,228));x.fillText('t_on = t_d + t_r',X(.1),248);x.fillText('t_off = t_s + t_f',X(.5),248);
+const u=(t*.12)%1;x.strokeStyle='#fde047';x.lineWidth=2;x.beginPath();x.moveTo(X(u),10);x.lineTo(X(u),210);x.stroke();out.innerHTML='<b>Now:</b> '+ph(u)}}};
+</script><script>/* Slide content. t = title, b = bullets, eq = key equation, w = widgets, k = colour theme */
+const S=[
+{cover:1,k:0,w:['cover']},
+{t:'Introduction to transistors',k:1,b:['<b>Definition:</b> a three-terminal semiconductor device in which a small input signal controls a much larger output current.','<b>Why it matters:</b> amplification and switching are the two jobs behind radios, computers and power supplies.','<b>Applications:</b> audio and RF amplifiers, electronic switches, oscillators, logic gates, LED and relay drivers.','<b>Signal control:</b> a small base current I<sub>B</sub> changes the large collector current I<sub>C</sub>, so the output follows the input with more power.'],w:['amp']},
+{t:'What is a bipolar junction transistor (BJT)?',k:2,b:['<b>Definition:</b> a current-controlled device made of three doped semiconductor regions that form two p–n junctions.','<b>Construction:</b> emitter (heavily doped), base (very thin, lightly doped) and collector (moderately doped, largest area).','<b>Why “bipolar”:</b> both carrier types take part: electrons and holes, with minority carriers crossing the base.','<b>Principle:</b> a forward-biased base–emitter junction injects carriers; the reverse-biased collector junction collects most of them.'],w:['carriers']},
+{t:'BJT structure and terminals',k:0,b:['<b>Emitter (E):</b> emits carriers into the base; heavily doped for efficient injection.','<b>Base (B):</b> thin, lightly doped control region; a small base current controls the large collector current.','<b>Collector (C):</b> collects the carriers; large area to dissipate heat; reverse-biased against the base.','Drag the model and select a terminal to highlight it.'],w:['tr3d']},
+{t:'NPN and PNP transistors',k:3,b:['<b>NPN:</b> electrons are the main carriers; the collector is the most positive terminal.','<b>PNP:</b> holes are the main carriers; polarities and current directions are reversed.','<b>Symbols:</b> the emitter arrow shows conventional current direction: out for NPN, in for PNP.'],w:['pair','tbl_np']},
+{t:'Working principle of a BJT',k:4,b:['<b>Base–emitter junction</b> is forward biased; <b>base–collector junction</b> is reverse biased.','Electrons diffuse from emitter into the thin base. A small fraction recombines (I<sub>B</sub>); the rest is swept into the collector by the reverse-bias field (I<sub>C</sub>).','Increase V<sub>BE</sub> with the slider and I<sub>C</sub> rises exponentially.'],eq:'I<sub>E</sub> = I<sub>C</sub> + I<sub>B</sub>  |  I<sub>C</sub> = βI<sub>B</sub>  |  α = I<sub>C</sub>/I<sub>E</sub> = β/(β+1)',w:['carriersB']},
+{t:'BJT configurations',k:2,b:['The terminal shared by input and output names the configuration. CE is the most widely used because it gives both current and voltage gain.'],w:['tbl_cfg']},
+{t:'Introduction to h-parameters',k:1,b:['<b>Hybrid parameters</b> describe a transistor as a linear two-port network. They are “hybrid” because their units are mixed: ohm, dimensionless, siemens.','<b>Why used:</b> they can be measured directly with an AC short circuit at the output and an AC open circuit at the input, and manufacturers list them in datasheets.','<b>Small-signal analysis:</b> valid for small signals around a Q-point, where the curves are nearly linear. It does not describe large switching swings.'],eq:'V₁ = h₁₁I₁ + h₁₂V₂   |   I₂ = h₂₁I₁ + h₂₂V₂',w:['twoport']},
+{t:'The four h-parameters in detail',k:2,b:['Practical use: h<sub>11</sub> sets input loading, h<sub>21</sub> sets gain, h<sub>22</sub> sets output resistance, and h<sub>12</sub> is usually negligible.'],w:['tbl_h']},
+{t:'h-parameter equivalent circuit (common emitter)',k:0,b:['<b>V₁, I₁</b> = base–emitter voltage and base current. <b>V₂, I₂</b> = collector–emitter voltage and collector current.','<b>h₁₁:</b> series input resistance. <b>h₁₂V₂:</b> voltage fed back from the output.','<b>h₂₁I₁:</b> dependent current source. <b>1/h₂₂:</b> output resistance in parallel with it.','Example: I₁ = 10 µA, h₂₁ = 100 gives I₂ ≈ 1 mA. With h<sub>ie</sub> = 2 kΩ, h<sub>fe</sub> = 100 and R<sub>L</sub> = 5 kΩ, A<sub>v</sub> ≈ −h<sub>fe</sub>R<sub>L</sub>/h<sub>ie</sub> = −250 (approximate, h₁₂ and h₂₂ neglected).'],w:['hcirc']},
+{t:'Frequency characteristics',k:1,b:['<b>Frequency response:</b> how gain changes with signal frequency.','<b>Low frequency:</b> coupling and bypass capacitors reduce gain, setting the lower cut-off f<sub>L</sub>.','<b>Mid frequency:</b> external capacitors act as shorts, internal ones as opens: gain is flat.','<b>High frequency:</b> internal capacitances shunt the signal; gain falls above f<sub>H</sub>. Bandwidth ≈ f<sub>H</sub> − f<sub>L</sub>.'],eq:'At the −3 dB points: A = A<sub>mid</sub>/√2 ≈ 0.707·A<sub>mid</sub>',w:['freq']},
+{t:'High-frequency limitations',k:3,b:['<b>Junction capacitances:</b> C<sub>π</sub> (base–emitter) and C<sub>μ</sub> (base–collector). The Miller effect multiplies C<sub>μ</sub> by (1+|A<sub>v</sub>|) at the input.','<b>Transit time:</b> carriers need a finite time to cross the base, so current gain falls.','<b>Cut-off frequencies:</b> f<sub>β</sub> is where |h<sub>fe</sub>| drops by 3 dB; f<sub>T</sub> is where |h<sub>fe</sub>| = 1.','<b>Why gain falls:</b> capacitive reactance 1/(2πfC) shrinks and diverts base current.'],eq:'|h<sub>fe</sub>(f)| = h<sub>fe0</sub>/√(1+(f/f<sub>β</sub>)²),  f<sub>T</sub> ≈ h<sub>fe0</sub>·f<sub>β</sub> ≈ g<sub>m</sub>/(2π(C<sub>π</sub>+C<sub>μ</sub>))',w:['hfe']},
+{t:'Pulse properties of transistors',k:4,b:['<b>Pulse:</b> a rapid change between two levels, described by pulse width t<sub>p</sub> and period.','<b>Pulse response:</b> the output edge lags the input because capacitances must charge and stored charge must move.','<b>Delay t<sub>d</sub>:</b> input edge to 10 % of I<sub>C</sub>. <b>Rise t<sub>r</sub>:</b> 10 % to 90 %.','<b>Storage t<sub>s</sub>:</b> input falls to I<sub>C</sub> at 90 %. <b>Fall t<sub>f</sub>:</b> 90 % to 10 %.'],eq:'t<sub>on</sub> = t<sub>d</sub> + t<sub>r</sub>   |   t<sub>off</sub> = t<sub>s</sub> + t<sub>f</sub>',w:['pulse']},
+{t:'Transistor switching characteristics',k:0,b:['<b>Turn-on:</b> base current charges C<sub>π</sub> and C<sub>μ</sub>, then I<sub>C</sub> rises into saturation.','<b>Charge storage:</b> in saturation both junctions are forward biased and excess minority charge builds up in the base. It must be removed before turn-off, which causes t<sub>s</sub>.','<b>Turn-off:</b> reverse base drive removes the charge, then I<sub>C</sub> falls.','<b>Speed-up:</b> avoid deep saturation (Baker or Schottky clamp), use a speed-up capacitor.','<b>Uses:</b> TTL logic, relay and LED drivers.'],w:['pulse']},
+{t:'Dynamic operating modes',k:3,b:['Select a mode: the switch state and the Q-point on the output characteristics change.'],w:['modes']},
+{t:'Load line and operating point',k:2,b:['<b>DC load line</b> from KVL: end points (V<sub>CE</sub> = V<sub>CC</sub>, I<sub>C</sub> = 0) and (V<sub>CE</sub> = 0, I<sub>C</sub> = V<sub>CC</sub>/R<sub>C</sub>).','<b>Q-point:</b> DC values with no signal. Example: I<sub>B</sub> = 50 µA, β = 100 gives I<sub>C</sub> = 5 mA, V<sub>CE</sub> = 5 V.','<b>Signal swing:</b> the input changes I<sub>B</sub>, so the point moves along the load line.','<b>Biasing:</b> a Q-point too near cut-off or saturation clips the signal. Voltage-divider bias with an emitter resistor stabilises it.'],eq:'V<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub>R<sub>C</sub>',w:['chars']},
+{t:'Practical applications',k:1,b:['The same device works as an amplifier in the active region and as a switch between cut-off and saturation.'],w:['apps']},
+{t:'Advantages and limitations',k:2,b:['<b>Advantages:</b> high gain and transconductance, low V<sub>CE(sat)</sub>, good linearity, low noise, cheap.','<b>Limitations:</b> needs base current, lower input resistance, thermal runaway risk, slower than MOSFETs at high power, minority-carrier storage time.','<b>Use BJTs for:</b> analog amplifiers, discrete audio/RF stages, linear regulators and simple drivers.'],w:['tbl_mos']},
+{t:'Summary and conclusion',k:4,b:['A BJT uses a small base current to control a much larger collector current. Small-signal behaviour is described by h-parameters, high-frequency gain is limited by capacitances and transit time, and switching speed by stored charge. A correct Q-point on the load line keeps the transistor in the right mode.'],w:['sum']},
+{end:1,k:1,w:['cover']}];
+</script><script>/* Deck engine: builds slides, navigation, particles, animation loop */
+const deck=document.getElementById('deck');let cur=0;
+S.forEach((d,i)=>{const s=$('section','s k'+d.k+(d.w&&!d.cover&&!d.end?' two':' two'));s.id='s'+i;
+ let c;if(d.cover||d.end)c=$('div','copy cover',d.cover?'<h1>Bipolar Transistor</h1><p>h-Parameters, Frequency Characteristics, Pulse Properties, and Dynamic Operating Modes</p><p class="who">Zarife Ibadova</p><p class="cap">Use ▶ or the arrow keys to begin.</p>':'<h1>THANK YOU FOR YOUR ATTENTION</h1><p class="who">Presented by Zarife Ibadova</p>');
+ else{c=$('div','copy','<h2>'+d.t+'</h2><ul>'+d.b.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+(d.eq?'<div class="eq">'+d.eq+'</div>':''))}
+ if(d.cover||d.end)c.style.background='transparent',c.style.border='0',c.style.backdropFilter='none';
+ s.append(c);const wr=$('div','wr');d.w.forEach(n=>{const e=$('div','w-'+n+(n=='cover'?' big':''));e.dataset.w=n;wr.append(e)});s.append(wr);deck.append(s)});
+function show(i){cur=Math.max(0,Math.min(S.length-1,i));document.querySelectorAll('.s').forEach((s,j)=>s.classList.toggle('on',j==cur));const s=document.getElementById('s'+cur);
+ s.querySelectorAll('[data-w]').forEach(e=>{if(!e._o){try{e._o=W[e.dataset.w](e)||{}}catch(err){e._o={};console.error(err)}}});
+ document.getElementById('ct').textContent=(cur+1)+' / '+S.length;document.getElementById('bar').style.width=(cur+1)/S.length*100+'%';
+ if(window.gsap)gsap.fromTo(s.querySelectorAll('.copy>*'),{y:22,opacity:0},{y:0,opacity:1,duration:.6,stagger:.07});history.replaceState(null,'','#'+(cur+1))}
+pv.onclick=()=>show(cur-1);nx.onclick=()=>show(cur+1);fs.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;if(['ArrowRight','PageDown',' '].includes(e.key))show(cur+1);if(['ArrowLeft','PageUp'].includes(e.key))show(cur-1);if(e.key=='Home')show(0);if(e.key=='End')show(S.length-1);if(e.key=='f')fs.onclick()});
+/* background particles */
+const bg=document.getElementById('bg'),bx=bg.getContext('2d');let PT=[];const rs=()=>{bg.width=innerWidth;bg.height=innerHeight};rs();addEventListener('resize',rs);
+for(let i=0;i<60;i++)PT.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*3,v:.2+Math.random()*.6,c:['#22d3ee','#f472b6','#a78bfa'][i%3]});
+function loop(ms){const t=ms/1000;bx.clearRect(0,0,bg.width,bg.height);PT.forEach(p=>{p.y-=p.v;if(p.y<-5){p.y=bg.height+5;p.x=Math.random()*bg.width}bx.fillStyle=p.c;bx.shadowColor=p.c;bx.shadowBlur=10;bx.beginPath();bx.arc(p.x,p.y,p.r,0,7);bx.fill()});
+ document.querySelectorAll('#s'+cur+' [data-w]').forEach(e=>e._o&&e._o.draw&&e._o.draw(t));requestAnimationFrame(loop)}
+show((parseInt(location.hash.slice(1))||1)-1);requestAnimationFrame(loop);
+</script>
+</body></html>
